@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GD Replay Studio — 리플레이 관리 & 분석기</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">◆</div>
+        <div>
+          <h1>GD Replay Studio</h1>
+          <p>Geode 리플레이 관리 · 분석기</p>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <label class="btn btn-primary" for="fileInput">
+          <span>＋ .gdrep.json 불러오기</span>
+          <input id="fileInput" type="file" accept=".json,.gdrep.json" multiple hidden />
+        </label>
+        <button id="loadSampleBtn" class="btn btn-secondary">샘플 리플레이 열기</button>
+      </div>
+
+      <div class="section-label">불러온 리플레이 목록</div>
+      <div id="replayList" class="replay-list">
+        <div class="empty-hint">
+          왼쪽 버튼이나 드래그 앤 드롭으로<br />
+          <code>.gdrep.json</code> 파일을 열어주세요.
+        </div>
+      </div>
+
+      <div class="geode-path-box">
+        <div class="path-title">Geode 저장 폴더 경로 (Windows)</div>
+        <code id="geodePathText">%LOCALAPPDATA%\GeometryDash\geode\mods\chae.gd-replay-studio\replays</code>
+        <button id="copyPathBtn" class="btn btn-ghost btn-sm">경로 복사</button>
+      </div>
+    </aside>
+
+    <main class="main-area" id="dropZone">
+      <header class="topbar">
+        <div class="meta-group">
+          <h2 id="levelTitle">리플레이를 선택하세요</h2>
+          <div class="meta-badges" id="metaBadges">
+            <span class="badge">대기 중</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="shiftTicksBtn" class="btn btn-secondary" disabled>틱 오프셋 조정</button>
+          <button id="exportBtn" class="btn btn-accent" disabled>수정본 저장 (.gdrep.json)</button>
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">총 입력 수</span>
+          <strong class="stat-value" id="statInputs">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">총 길이</span>
+          <strong class="stat-value" id="statDuration">0.00s</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">최대 CPS</span>
+          <strong class="stat-value" id="statMaxCps">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">물리 틱 (TPS)</span>
+          <strong class="stat-value" id="statTps">240</strong>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h3>입력 타임라인 & 플레이어 궤적</h3>
+          <div class="zoom-controls">
+            <label>줌
+              <input id="zoomRange" type="range" min="1" max="12" step="0.5" value="2" />
+            </label>
+            <span id="zoomLabel">2.0x</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="timelineCanvas" height="220"></canvas>
+        </div>
+        <div class="legend">
+          <span><i class="dot dot-p1"></i> Player 1 홀드 구간</span>
+          <span><i class="dot dot-p2"></i> Player 2 홀드 구간</span>
+          <span><i class="dot dot-path"></i> Y 위치 궤적</span>
+        </div>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="panel-header">
+          <h3>입력 이벤트 목록 (클릭/홀드)</h3>
+          <div class="table-filters">
+            <input id="searchTickInput" type="text" placeholder="틱 또는 버튼 검색..." />
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="input-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Tick</th>
+                <th>시간 (초)</th>
+                <th>동작</th>
+                <th>버튼</th>
+                <th>플레이어</th>
+                <th>좌표 (X, Y)</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="inputTableBody">
+              <tr>
+                <td colspan="8" class="empty-cell">리플레이 데이터를 불러오면 상세 입력 목록이 표시됩니다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
