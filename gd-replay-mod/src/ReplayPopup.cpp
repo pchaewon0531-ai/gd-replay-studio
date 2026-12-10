@@ -198,7 +198,7 @@ void ReplayPopup::onSaveReplay(CCObject*) {
 }
 
 void ReplayPopup::onOpenFolder(CCObject*) {
-    file::openFolder(ReplayManager::get().getReplaysDir());
+    file::openFolder(ReplayManager::get().getReplaysDir().string());
 }
 
 void ReplayPopup::onLoadReplay(CCObject* sender) {
