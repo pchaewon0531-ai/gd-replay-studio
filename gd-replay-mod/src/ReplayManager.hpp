@@ -41,6 +41,15 @@ public:
     void startPlaying();
     void stop();
 
+    // Frame stepper & speed controls
+    bool isFrameStepPaused() const { return m_frameStepPaused; }
+    void setFrameStepPaused(bool paused);
+    void toggleFrameStep();
+    void stepOneFrame();
+    float getPlaybackSpeed() const { return m_playbackSpeed; }
+    void cyclePlaybackSpeed();
+    bool shouldUpdateFrame(float& dt);
+
     void onLevelInit(GJBaseGameLayer* layer);
     void onLevelQuit();
     void onResetLevel(GJBaseGameLayer* layer);
@@ -69,6 +78,9 @@ private:
     uint64_t m_currentTick = 0;
     size_t m_playbackIndex = 0;
     bool m_isInjectingInput = false;
+    bool m_frameStepPaused = false;
+    int m_pendingSteps = 0;
+    float m_playbackSpeed = 1.0f;
 
     ReplayData m_replay;
     std::string m_loadedFilename;

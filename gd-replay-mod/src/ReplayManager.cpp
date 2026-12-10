@@ -16,7 +16,7 @@ ReplayManager& ReplayManager::get() {
 }
 
 std::filesystem::path ReplayManager::getReplaysDir() const {
-     auto dir = std::filesystem::path(Mod::get()->getSaveDir().string()) / "replays";
+    auto dir = std::filesystem::path(Mod::get()->getSaveDir().string()) / "replays";
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
     return dir;
@@ -70,7 +70,46 @@ void ReplayManager::onLevelQuit() {
     m_mode = ReplayMode::Idle;
     m_currentTick = 0;
     m_playbackIndex = 0;
+    m_frameStepPaused = false;
+    m_pendingSteps = 0;
     m_checkpoints.clear();
+}
+
+void ReplayManager::setFrameStepPaused(bool paused) {
+    m_frameStepPaused = paused;
+    m_pendingSteps = 0;
+}
+
+void ReplayManager::toggleFrameStep() {
+    m_frameStepPaused = !m_frameStepPaused;
+    m_pendingSteps = 0;
+}
+
+void ReplayManager::stepOneFrame() {
+    if (!m_frameStepPaused) {
+        m_frameStepPaused = true;
+    }
+    ++m_pendingSteps;
+}
+
+void ReplayManager::cyclePlaybackSpeed() {
+    if (m_playbackSpeed >= 1.9f) m_playbackSpeed = 0.25f;
+    else if (m_playbackSpeed >= 0.9f) m_playbackSpeed = 2.0f;
+    else if (m_playbackSpeed >= 0.4f) m_playbackSpeed = 1.0f;
+    else m_playbackSpeed = 0.5f;
+}
+
+bool ReplayManager::shouldUpdateFrame(float& dt) {
+    if (!m_frameStepPaused) {
+        dt *= m_playbackSpeed;
+        return true;
+    }
+    if (m_pendingSteps > 0) {
+        --m_pendingSteps;
+        dt = 1.0f / 240.0f;
+        return true;
+    }
+    return false;
 }
 
 void ReplayManager::startRecording(GJBaseGameLayer* layer) {

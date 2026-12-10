@@ -29,7 +29,7 @@ class $modify(ReplayPlayLayer, PlayLayer) {
         CCLabelBMFont* m_hudLabel = nullptr;
     };
 
-        bool init(GJGameLevel* level, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) {
             return false;
         }
@@ -49,27 +49,43 @@ class $modify(ReplayPlayLayer, PlayLayer) {
         return true;
     }
 
+    void update(float dt) {
+        if (!ReplayManager::get().shouldUpdateFrame(dt)) {
+            return;
+        }
+        PlayLayer::update(dt);
+    }
+
     void updateReplayHud(float) {
         if (!m_fields->m_hudLabel) return;
         auto& mgr = ReplayManager::get();
+        std::string text;
+        ccColor3B color = { 255, 255, 255 };
+
         switch (mgr.getMode()) {
             case ReplayMode::Recording:
-                m_fields->m_hudLabel->setString(
-                    fmt::format("REC [{}]", mgr.getActiveReplay().inputs.size()).c_str()
-                );
-                m_fields->m_hudLabel->setColor({ 255, 80, 80 });
+                text = fmt::format("REC [{}]", mgr.getActiveReplay().inputs.size());
+                color = { 255, 80, 80 };
                 break;
             case ReplayMode::Playing:
-                m_fields->m_hudLabel->setString(
-                    fmt::format("PLAY [T:{}]", mgr.getCurrentTick()).c_str()
-                );
-                m_fields->m_hudLabel->setColor({ 80, 255, 140 });
+                text = fmt::format("PLAY [T:{}]", mgr.getCurrentTick());
+                color = { 80, 255, 140 };
                 break;
             case ReplayMode::Idle:
             default:
-                m_fields->m_hudLabel->setString("");
                 break;
         }
+
+        if (mgr.isFrameStepPaused()) {
+            if (!text.empty()) text += " | ";
+            text += fmt::format("FROZEN [T:{}] (F8:+1f)", mgr.getCurrentTick());
+            if (mgr.getMode() == ReplayMode::Idle) {
+                color = { 100, 225, 255 };
+            }
+        }
+
+        m_fields->m_hudLabel->setString(text.c_str());
+        m_fields->m_hudLabel->setColor(color);
     }
 
     void resetLevel() {
@@ -123,6 +139,19 @@ class $modify(ReplayPauseLayer, PauseLayer) {
 class $modify(ReplayKeyboardDispatcher, CCKeyboardDispatcher) {
     bool dispatchKeyboardMSG(enumKeyCodes key, bool isKeyDown, bool isKeyRepeat, double timestamp) {
         if (isKeyDown && !isKeyRepeat) {
+            if (key == enumKeyCodes::KEY_F7) {
+                auto& mgr = ReplayManager::get();
+                mgr.toggleFrameStep();
+                Notification::create(
+                    mgr.isFrameStepPaused() ? "Frame Freeze ON (F8: +1 frame)" : "Frame Freeze OFF",
+                    NotificationIcon::Info
+                )->show();
+                return true;
+            }
+            if (key == enumKeyCodes::KEY_F8) {
+                ReplayManager::get().stepOneFrame();
+                return true;
+            }
             if (key == enumKeyCodes::KEY_F9) {
                 ReplayPopup::create(PlayLayer::get())->show();
                 return true;
