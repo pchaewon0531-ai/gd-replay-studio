@@ -1,0 +1,23 @@
+name: Build GD Replay Studio (Geode Mod)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+
+jobs:
+  build-windows:
+    name: Build Windows (.geode)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: geode-sdk/build-geode-mod@main
+        id: build
+        with:
+          path: "gd-replay-mod"
+          target: Win64
+          sdk: latest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gd-replay-studio-win64
+          path: ${{ steps.build.outputs.build-output }}
