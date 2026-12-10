@@ -16,7 +16,7 @@ ReplayManager& ReplayManager::get() {
 }
 
 std::filesystem::path ReplayManager::getReplaysDir() const {
-    auto dir = Mod::get()->getSaveDir() / "replays";
+     auto dir = std::filesystem::path(Mod::get()->getSaveDir().string()) / "replays";
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
     return dir;
